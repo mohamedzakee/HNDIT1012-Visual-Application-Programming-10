@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HNDIT1012 Week 10 – DataSet &amp; DataTable Interactive Lab</title>
+<meta name="claude:search" content="An interactive study app for Week 10 of a Visual Application Programming course on C# DataSet, DataTable, DataColumn, DataRow and DataGridView. Learners click through an object model, step through lab code line by line, build their own tables with type checking and generated C# code, use a simulated Windows Forms employee form, fill in code blanks, take a quiz and flip flashcards. Clean white layout styled like a lab sheet.">
+<style>
+:root{color-scheme:light}
+:root{
+  --ink:#1b2430; --muted:#5b6675; --line:#dfe3ea; --soft:#f5f7fa; --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1d7a46; --ok-soft:#e7f5ec; --warn:#9a5b00; --warn-soft:#fff4e0; --bad:#b3261e; --bad-soft:#fdecea;
+  --code:#f7f8fa; --mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{background:#fff}
+body{margin:0;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}
+code{font-family:var(--mono);font-size:13px;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+h1,h2,h3{line-height:1.25;margin:0}
+h2{font-size:21px;margin:0 0 6px}
+h3{font-size:16px;margin:18px 0 8px}
+p{margin:8px 0}
+.small{font-size:13px;color:var(--muted)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
+.top .in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;min-width:220px}
+.brand b{font-size:15px}
+.brand span{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav button{border:1px solid transparent;background:none;padding:6px 11px;border-radius:6px;cursor:pointer;color:var(--ink);font-size:14px}
+nav button:hover{background:var(--soft)}
+nav button.on{background:var(--accent-soft);border-color:#c7d6ef;color:var(--accent);font-weight:600}
+.pill{font-size:12px;color:var(--muted);white-space:nowrap}
+.pill b{color:var(--ok)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 64px}
+section.view{display:none}
+section.view.on{display:block}
+.lead{color:var(--muted);margin:0 0 18px;max-width:820px}
+
+/* cards & boxes */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff}
+.card h3{margin:0 0 6px}
+.box{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:4px;padding:10px 14px;margin:12px 0}
+.box.ok{border-left-color:var(--ok);background:var(--ok-soft)}
+.box.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.box.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+.box b.lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px}
+table.t{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.t th{background:var(--soft);font-weight:600}
+
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:#1a52a6}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.f,select.f{border:1px solid #c3c9d3;border-radius:6px;padding:6px 9px;background:#fff;min-width:0}
+input.f:focus,select.f:focus{outline:2px solid #bcd0f2;border-color:var(--accent)}
+
+/* code */
+pre.code{font-family:var(--mono);font-size:13px;line-height:1.6;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 0;overflow:auto;margin:8px 0}
+pre.code .ln{display:block;padding:0 14px 0 0;white-space:pre;border-left:3px solid transparent}
+pre.code .ln .no{display:inline-block;width:34px;text-align:right;margin-right:12px;color:#a0a8b4;user-select:none}
+pre.code .ln.hl{background:#fff6d6;border-left-color:#e0a800}
+pre.code .ln.done{background:#f0f6ff}
+pre.plain{font-family:var(--mono);font-size:13px;line-height:1.55;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow:auto;white-space:pre;margin:8px 0}
+.k{color:#0033b3}.ty{color:#2b7a78}.s{color:#a31515}.c{color:#6a737d;font-style:italic}.nm{color:#098658}
+
+/* object model */
+.om{border:2px solid var(--accent);border-radius:10px;padding:12px;background:#f7faff}
+.om .lbl{font-weight:600;font-size:14px}
+.om .sub{font-size:12px;color:var(--muted)}
+.om .tbls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.om .dt{border:1px solid #b9c3d1;border-radius:8px;padding:10px;background:#fff;cursor:pointer}
+.om .part{border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin-top:8px;background:var(--soft);cursor:pointer;font-size:13px}
+.om [data-part]:hover{outline:2px solid #bcd0f2}
+.om [data-part].sel{outline:2px solid var(--accent);background:var(--accent-soft)}
+.om .part .mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.explain{min-height:120px}
+
+/* winforms mock */
+.win{border:1px solid #8a96a8;border-radius:6px;background:#f0f0f0;box-shadow:0 2px 10px rgba(0,0,0,.07);font:12px "Segoe UI",Arial,sans-serif;color:#000;overflow:hidden}
+.win .bar{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid #ccc;padding:6px 10px}
+.win .bar .ctl{letter-spacing:12px;color:#444}
+.win .body{padding:12px}
+.dgv{background:#ababab;border:1px solid #555;min-height:150px;overflow:auto}
+.dgv table{border-collapse:collapse;background:#fff;font-size:12px}
+.dgv th,.dgv td{border:1px solid #d0d0d0;padding:2px 8px;white-space:nowrap;height:21px;text-align:left}
+.dgv th{background:#fff;font-weight:400}
+.dgv td.rh,.dgv th.rh{width:22px;padding:0;text-align:center;background:#fff;color:#333}
+.dgv tr.newrow td{color:#888}
+.dgv tr.flash td{animation:flash 1.2s ease}
+@keyframes flash{0%{background:#fff3b0}100%{background:#fff}}
+.dgv .empty{padding:8px;color:#eee;font-style:italic}
+.wbtn{border:1px solid #adadad;background:#e1e1e1;padding:4px 16px;border-radius:2px;cursor:pointer;font:12px "Segoe UI",Arial}
+.wbtn:hover{background:#e5f1fb;border-color:#0078d7}
+.winput{border:1px solid #7a7a7a;background:#fff;padding:3px 5px;font:12px "Segoe UI",Arial;width:150px}
+.wfield{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;margin:10px 0}
+
+/* message box mock */
+.overlay{position:fixed;inset:0;background:rgba(20,30,45,.25);display:none;align-items:center;justify-content:center;z-index:50}
+.overlay.on{display:flex}
+.mbox{background:#fff;border:1px solid #8a96a8;border-radius:6px;min-width:320px;max-width:540px;box-shadow:0 8px 30px rgba(0,0,0,.2);font:13px "Segoe UI",Arial}
+.mbox .bar{padding:7px 12px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between}
+.mbox .msg{padding:18px 16px;display:flex;gap:12px;align-items:flex-start}
+.mbox .ico{font-size:26px;line-height:1}
+.mbox .foot{background:#f0f0f0;padding:10px 12px;text-align:right;border-top:1px solid #ddd}
+.mbox.crash .bar{background:var(--bad-soft)}
+.mbox pre{font-family:var(--mono);font-size:12px;background:var(--code);border:1px solid var(--line);padding:8px;white-space:pre-wrap;margin:8px 0 0;max-height:160px;overflow:auto}
+
+/* stepper */
+.stepper{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}
+.state .obj{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;background:#fff}
+.state .obj h4{margin:0 0 6px;font-size:14px}
+.state .obj h4 .tag{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.state .obj.newbie{animation:pop .8s ease}
+@keyframes pop{0%{background:#fff3b0}100%{background:#fff}}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-family:var(--mono);font-size:12px;border:1px solid #c7d6ef;background:#fff;color:var(--accent);border-radius:999px;padding:1px 9px}
+.chip.ty{color:#2b7a78;border-color:#bfe0dc}
+.desc{border:1px solid var(--line);border-left:4px solid #e0a800;background:#fffbea;border-radius:4px;padding:10px 14px;min-height:72px}
+.sticky{position:sticky;top:76px}
+.stepper>div,.builder>div,.grid2>div{min-width:0}
+
+/* builder */
+.builder{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px;font-family:var(--mono)}
+.okmsg{color:var(--ok);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-family:var(--mono);font-size:12px}
+.tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.x{border:0;background:none;color:var(--bad);cursor:pointer;padding:0 4px;font-size:13px}
+
+/* blanks */
+.blank{font-family:var(--mono);font-size:13px;border:1px dashed #c99a00;background:#fff3c4;border-radius:3px;padding:0 4px;width:auto;min-width:60px}
+.blank.right{border:1px solid var(--ok);background:var(--ok-soft)}
+.blank.wrong{border:1px solid var(--bad);background:var(--bad-soft)}
+
+/* quiz */
+.q{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.q .qt{font-weight:600;margin-bottom:8px}
+.q .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 12px;margin:6px 0;cursor:pointer}
+.q .opt:hover{background:var(--soft)}
+.q .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.q .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.q .why{display:none;font-size:14px;color:var(--muted);margin-top:6px}
+.q.answered .why{display:block}
+.score{font-size:18px;font-weight:600}
+
+/* flashcards */
+.fc{perspective:1000px;max-width:620px;margin:10px auto}
+.fc .inner{position:relative;height:230px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .inner{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:18px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.fc .back{transform:rotateY(180deg);background:#f7faff;font-size:16px}
+.fc .face small{position:absolute;top:10px;left:14px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+
+.progressbar{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin:8px 0}
+.progressbar div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media (max-width:900px){
+  .grid2,.grid3,.stepper,.builder,.om .tbls{grid-template-columns:1fr}
+  .sticky{position:static}
+  .brand{min-width:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="brand"><b>HNDIT1012 · Week 10</b><span>DataSet &amp; DataTable in C#</span></div>
+    <nav id="nav">
+      <button data-v="home" class="on">Overview</button>
+      <button data-v="learn">Learn</button>
+      <button data-v="step">Code stepper</button>
+      <button data-v="build">Table builder</button>
+      <button data-v="form">EmpForm lab</button>
+      <button data-v="blanks">Fill the code</button>
+      <button data-v="quiz">Quiz</button>
+      <button data-v="cards">Flashcards</button>
+    </nav>
+    <span class="pill" id="pill">Progress: <b>0</b> / 6</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ================= OVERVIEW ================= -->
+<section class="view on" id="v-home">
+  <h2>DataSet &amp; DataTable – interactive lab</h2>
+  <p class="lead">Build tables in memory, put them in a DataSet, and show them in a DataGridView – the Week 10 lecture, made hands-on. Work through the sections in order; each one you finish is ticked off in the progress counter.</p>
+
+  <div class="grid3">
+    <div class="card"><h3>1 · Learn</h3><p class="small">What a DataSet is, the disconnected idea, and a clickable object model.</p><button class="btn" data-go="learn">Open</button></div>
+    <div class="card"><h3>2 · Code stepper</h3><p class="small">Run the Lab 1 code one line at a time and watch the tables fill up in memory.</p><button class="btn" data-go="step">Open</button></div>
+    <div class="card"><h3>3 · Table builder</h3><p class="small">Design your own tables, add rows, break the type rules on purpose, and get the C# code.</p><button class="btn" data-go="build">Open</button></div>
+    <div class="card"><h3>4 · EmpForm lab</h3><p class="small">A working copy of the Lab 2 form. Compare the lecture code with the validated version.</p><button class="btn" data-go="form">Open</button></div>
+    <div class="card"><h3>5 · Fill the code</h3><p class="small">Complete the missing keywords in both lab programs.</p><button class="btn" data-go="blanks">Open</button></div>
+    <div class="card"><h3>6 · Quiz &amp; flashcards</h3><p class="small">12 exam-style questions with explanations, plus quick revision cards.</p><button class="btn" data-go="quiz">Open</button></div>
+  </div>
+
+  <h3>Your checklist</h3>
+  <div class="progressbar"><div id="bar"></div></div>
+  <table class="t" id="checklist">
+    <tbody></tbody>
+  </table>
+  <div class="box"><b class="lbl">Environment</b>Visual Studio 2022 · Windows Forms App (.NET Framework) · C#. Everything this week lives in the <code>System.Data</code> namespace.</div>
+</section>
+
+<!-- ================= LEARN ================= -->
+<section class="view" id="v-learn">
+  <h2>Learn the ideas</h2>
+  <p class="lead">A <b>DataSet</b> is a local, in-memory copy of data arranged as tables of rows and columns. It works like a small database inside your program: it can hold many tables plus the constraints and relationships between them.</p>
+
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:0">The object model – click any part</h3>
+      <div class="om" id="om">
+        <div data-part="dataset"><div class="lbl">DataSet dataSet</div><div class="sub">dataSet.Tables → collection of DataTable</div></div>
+        <div class="tbls">
+          <div class="dt" data-part="table">
+            <div class="lbl">DataTable EmployeeDetails</div><div class="sub">Tables[0]</div>
+            <div class="part" data-part="columns"><b>Columns</b> → DataColumn<br><span class="mono">EmpID·Int32 · EmpName·string · EmpMobile·string</span></div>
+            <div class="part" data-part="rows"><b>Rows</b> → DataRow<br><span class="mono">1001 | Andrew | 9000322579</span></div>
+          </div>
+          <div class="dt" data-part="table2">
+            <div class="lbl">DataTable SalaryDetails</div><div class="sub">Tables[1]</div>
+            <div class="part" data-part="columns"><b>Columns</b> → DataColumn<br><span class="mono">SalaryID · EmployeeID · EmployeeName · Salary</span></div>
+            <div class="part" data-part="rows"><b>Rows</b> → DataRow<br><span class="mono">10001 | 1001 | Andrew | 42000</span></div>
+          </div>
+        </div>
+        <div class="part" data-part="grid" style="background:#fff;margin-top:12px;text-align:center"><b>DataGridView</b> – outside the DataSet; shows a table via <span class="mono">.DataSource</span></div>
+      </div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Explanation</h3>
+      <div class="card explain" id="omText"><p class="small">Click a part of the diagram to see what it is and the code that creates it.</p></div>
+    </div>
+  </div>
+
+  <h3>Connected vs disconnected</h3>
+  <p>“Disconnected” means the program works with the data in memory without keeping a database connection open. Press the buttons to compare.</p>
+  <div class="row" style="margin-bottom:8px">
+    <button class="btn pri" id="dcPlay">Play: disconnected (DataSet)</button>
+    <button class="btn" id="ccPlay">Play: connected (DataReader)</button>
+  </div>
+  <div class="grid2">
+    <div class="card"><b>Steps</b><ol id="flowList" class="small" style="margin:6px 0 0;padding-left:20px"></ol></div>
+    <div class="card"><b>Connection status</b>
+      <div id="connBox" style="margin-top:10px;font-size:22px;font-weight:600;color:var(--muted)">● idle</div>
+      <p class="small" id="connNote">Choose a mode to play.</p>
+    </div>
+  </div>
+  <table class="t">
+    <thead><tr><th></th><th>Connected</th><th>Disconnected (DataSet)</th></tr></thead>
+    <tbody>
+      <tr><td>Connection</td><td>Stays open while reading</td><td>Open only to load or save</td></tr>
+      <tr><td>Data held</td><td>One row at a time</td><td>All loaded rows, in memory</td></tr>
+      <tr><td>Move back and forth</td><td>No (forward only)</td><td>Yes, any row, any order</td></tr>
+      <tr><td>Edit data in memory</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Main class</td><td><code>SqlDataReader</code></td><td><code>DataSet</code> / <code>DataTable</code></td></tr>
+    </tbody>
+  </table>
+  <div class="box ok"><b class="lbl">Why it helps</b><b>Faster</b> – reads come from memory, not the server. <b>More reliable</b> – the app keeps working if the network drops for a moment. This week we skip the database and fill tables directly in code.</div>
+
+  <h3>The four build steps</h3>
+  <div class="grid2">
+    <div>
+<pre class="plain cs">// 1. Create the table
+DataTable EmployeeDetails = new DataTable("EmployeeDetails");
+
+// 2. Define the columns (schema)
+DataColumn EmployeeID = new DataColumn("EmpID", typeof(Int32));
+EmployeeDetails.Columns.Add(EmployeeID);
+
+// 3. Add rows (same order as the columns)
+EmployeeDetails.Rows.Add(1001, "Andrew", "9000322579");
+
+// 4. Put the table in a DataSet
+DataSet dataSet = new DataSet();
+dataSet.Tables.Add(EmployeeDetails);   // Tables[0]</pre>
+    </div>
+    <div>
+      <table class="t">
+        <thead><tr><th>C# type</th><th>Write</th><th>Stores</th></tr></thead>
+        <tbody>
+          <tr><td>Int32 / int</td><td><code>typeof(Int32)</code></td><td>Whole numbers</td></tr>
+          <tr><td>String</td><td><code>typeof(string)</code></td><td>Text</td></tr>
+          <tr><td>Decimal</td><td><code>typeof(decimal)</code></td><td>Money</td></tr>
+          <tr><td>Double</td><td><code>typeof(double)</code></td><td>Measurements</td></tr>
+          <tr><td>DateTime</td><td><code>typeof(DateTime)</code></td><td>Dates</td></tr>
+          <tr><td>Boolean</td><td><code>typeof(bool)</code></td><td>true / false</td></tr>
+        </tbody>
+      </table>
+      <div class="box warn"><b class="lbl">Remember</b>Values in <code>Rows.Add</code> go in the <b>same order</b> as the columns, and each value must fit its column's type.</div>
+    </div>
+  </div>
+
+  <h3>Three ways to show a table</h3>
+  <table class="t">
+    <thead><tr><th>Way</th><th>Code</th></tr></thead>
+    <tbody>
+      <tr><td>Table variable</td><td><code>dataGridViewEmployee.DataSource = EmployeeDetails;</code></td></tr>
+      <tr><td>By index (0 = first added)</td><td><code>dataGridViewEmployee.DataSource = dataSet.Tables[0];</code></td></tr>
+      <tr><td>By name (safest)</td><td><code>dataGridViewEmployee.DataSource = dataSet.Tables["EmployeeDetails"];</code></td></tr>
+    </tbody>
+  </table>
+  <p class="small">Binding is <b>live</b>: add a row to the table in code and it appears in the grid at once – no need to set <code>DataSource</code> again.</p>
+  <button class="btn pri" data-done="learn">Mark “Learn” as done ✓</button>
+</section>
+
+<!-- ================= STEPPER ================= -->
+<section class="view" id="v-step">
+  <h2>Code stepper – Lab 1</h2>
+  <p class="lead">This is the code behind the <b>Display Data</b> button. Step through it and watch what exists in memory after each line. Use the buttons or the ← → keys.</p>
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn" id="sFirst">⏮ Reset</button>
+    <button class="btn" id="sPrev">◀ Back</button>
+    <button class="btn pri" id="sNext">Next ▶</button>
+    <button class="btn" id="sPlay">▶ Auto-play</button>
+    <span class="small" id="sCount"></span>
+  </div>
+  <div class="stepper">
+    <div>
+      <pre class="code" id="stepCode"></pre>
+    </div>
+    <div class="sticky">
+      <div class="desc" id="sDesc"></div>
+      <h3>In memory</h3>
+      <div class="state" id="sState"></div>
+      <h3>On the form (Week10)</h3>
+      <div class="win">
+        <div class="bar"><span>▣ Week10</span><span class="ctl">–□✕</span></div>
+        <div class="body">
+          <div class="grid2" style="gap:10px">
+            <div><div style="margin-bottom:4px">Employee Detail</div><div class="dgv" id="gEmp"></div></div>
+            <div><div style="margin-bottom:4px">Salary Detail</div><div class="dgv" id="gSal"></div></div>
+          </div>
+          <div style="text-align:center;margin-top:10px"><button class="wbtn" id="sDisplay">Display Data</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BUILDER ================= -->
+<section class="view" id="v-build">
+  <h2>Table builder playground</h2>
+  <p class="lead">Design tables the way a <code>DataTable</code> does. Try breaking the rules on purpose – a word in an <code>Int32</code> column, a duplicate table name, a wrong index – and see the exception C# would throw. The C# code is written for you as you go.</p>
+  <div class="builder">
+    <div>
+      <div class="card">
+        <h3 style="margin-top:0">1 · Create a table</h3>
+        <div class="row">
+          <code>new DataTable("</code><input class="f" id="bTblName" value="Students" style="width:150px"><code>")</code>
+          <button class="btn pri" id="bNewTbl">Create &amp; add to DataSet</button>
+        </div>
+        <div class="err" id="bTblErr"></div>
+        <div class="small">Tables in <code>dataSet</code> (click to select):</div>
+        <div class="tabs" id="bTabs"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin-top:0">2 · Add a column</h3>
+        <div class="row">
+          <input class="f" id="bColName" placeholder="Column name" style="width:150px">
+          <select class="f" id="bColType">
+            <option>Int32</option><option>string</option><option>decimal</option><option>double</option><option>DateTime</option><option>bool</option>
+          </select>
+          <button class="btn" id="bAddCol">Columns.Add</button>
+        </div>
+        <div class="err" id="bColErr"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin-top:0">3 · Add a row</h3>
+        <div id="bRowInputs" class="row"></div>
+        <div class="row" style="margin-top:8px"><button class="btn pri" id="bAddRow">Rows.Add</button><button class="btn" id="bSample">Fill sample values</button></div>
+        <div class="err" id="bRowErr"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin-top:0">4 · Bind a grid</h3>
+        <div class="row">
+          <code>dataGridView1.DataSource = dataSet.Tables[</code><input class="f" id="bIdx" value="0" style="width:150px"><code>];</code>
+          <button class="btn" id="bBind">Run</button>
+        </div>
+        <div class="small">Type a number (<code>0</code>) or a name in quotes (<code>"Students"</code>).</div>
+        <div class="err" id="bBindErr"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="win">
+        <div class="bar"><span>▣ Form1 – dataGridView1</span><span class="ctl">–□✕</span></div>
+        <div class="body"><div class="dgv" id="bGrid" style="min-height:200px"></div>
+          <div class="small" id="bGridNote" style="color:#333;margin-top:6px"></div></div>
+      </div>
+      <h3>Generated C# code</h3>
+      <pre class="plain" id="bCode"></pre>
+      <div class="row"><button class="btn" id="bCopy">Copy code</button><button class="btn" id="bReset">Reset everything</button><span class="okmsg" id="bCopied"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EMPFORM ================= -->
+<section class="view" id="v-form">
+  <h2>EmpForm lab – adding rows from a form</h2>
+  <p class="lead">A working copy of the Lab 2 form. The table is a <b>field</b>, created once in the constructor, and the grid is bound once – so each click of <b>Add</b> just adds a row. Switch between the lecture code and the validated version, then run the test plan.</p>
+  <div class="row" style="margin-bottom:12px">
+    <label class="row" style="gap:6px;cursor:pointer"><input type="radio" name="mode" value="lecture" checked> Lecture code</label>
+    <label class="row" style="gap:6px;cursor:pointer"><input type="radio" name="mode" value="improved"> Improved code (validation)</label>
+  </div>
+  <div class="win" style="max-width:820px">
+    <div class="bar"><span>▣ EmpForm</span><span class="ctl">–□✕</span></div>
+    <div class="body" style="display:grid;grid-template-columns:250px 1fr;gap:14px">
+      <div>
+        <div class="wfield"><span>EmpID</span><input class="winput" id="fId"></div>
+        <div class="wfield"><span>Name</span><input class="winput" id="fName"></div>
+        <div class="wfield"><span>email</span><input class="winput" id="fMob"></div>
+        <div style="margin:16px 0 0 30px"><button class="wbtn" id="fAdd" style="padding:6px 40px">Add</button></div>
+      </div>
+      <div class="dgv" id="fGrid" style="min-height:190px"></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="fReopen">Close &amp; reopen form</button>
+    <span class="small">Tip: press <b>Enter</b> in any box to click Add.</span>
+  </div>
+  <div class="grid2" style="margin-top:8px">
+    <div>
+      <h3>Code running now</h3>
+      <pre class="plain cs" id="fCode"></pre>
+    </div>
+    <div>
+      <h3>Test plan</h3>
+      <table class="t" id="fTests">
+        <thead><tr><th>#</th><th>Do this</th><th>Expected</th><th>✓</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h3>Event log</h3>
+      <pre class="plain" id="fLog" style="height:170px;white-space:pre-wrap"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BLANKS ================= -->
+<section class="view" id="v-blanks">
+  <h2>Fill the code</h2>
+  <p class="lead">Type the missing word in each yellow box, then press <b>Check</b>. Spelling and capital letters matter, just like in Visual Studio.</p>
+  <h3>Part A – Lab 2 EmpForm</h3>
+  <pre class="plain" id="blankA"></pre>
+  <h3>Part B – Lab 1 DataSet and binding</h3>
+  <pre class="plain" id="blankB"></pre>
+  <div class="row"><button class="btn pri" id="bCheck">Check</button><button class="btn" id="bShow">Show answers</button><button class="btn" id="bClear">Clear</button><span id="bScore" class="score"></span></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="view" id="v-quiz">
+  <h2>Quiz</h2>
+  <p class="lead">12 exam-style questions. Pick an answer to see whether it is right and why.</p>
+  <div class="row"><span class="score" id="qScore">Score: 0 / 12</span><button class="btn" id="qReset">Restart</button></div>
+  <div id="quiz"></div>
+</section>
+
+<!-- ================= FLASHCARDS ================= -->
+<section class="view" id="v-cards">
+  <h2>Flashcards</h2>
+  <p class="lead">Click the card (or press Space) to flip it. Use the arrows to move.</p>
+  <div class="fc" id="fc"><div class="inner"><div class="face front"><small>Question</small><span id="fcQ"></span></div><div class="face back"><small>Answer</small><span id="fcA"></span></div></div></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="fcPrev">◀ Prev</button><span class="small" id="fcN"></span><button class="btn" id="fcNext">Next ▶</button><button class="btn" id="fcShuffle">Shuffle</button></div>
+</section>
+
+<div class="footer">
+  <span>HNDIT1012 Visual Application Programming · Week 10 · DataSet &amp; DataTable</span>
+  <span>Prepared by: Zakee, Visiting Lecturer</span>
+</div>
+</div>
+
+<!-- message box -->
+<div class="overlay" id="ov"><div class="mbox" id="mb">
+  <div class="bar"><span id="mbTitle">EmpForm</span><span>✕</span></div>
+  <div class="msg"><span class="ico" id="mbIco">ℹ️</span><div id="mbText"></div></div>
+  <div class="foot"><button class="wbtn" id="mbOk">OK</button></div>
+</div></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("w10ds:"+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("w10ds:"+k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ---------- C# highlighter ---------- */
+const KW = new Set("using namespace public private partial class const string bool int void new if else return true false null try catch foreach for in out readonly this static object double decimal typeof".split(" "));
+const TY = new Set("Form EmpForm DataTable DataSet DataColumn DataRow DataGridView EventArgs MessageBox Int32 DateTime Exception ArgumentException System Data".split(" "));
+function hl(src){
+  let out = "", i = 0, m;
+  const re = /(\/\/[^\n]*)|("(?:\\.|[^"\\])*")|(\b\d+(?:\.\d+)?m?\b)|([A-Za-z_]\w*)/g;
+  while((m = re.exec(src))){
+    out += esc(src.slice(i, m.index));
+    if(m[1]) out += '<span class="c">'+esc(m[1])+'</span>';
+    else if(m[2]) out += '<span class="s">'+esc(m[2])+'</span>';
+    else if(m[3]) out += '<span class="nm">'+m[3]+'</span>';
+    else if(KW.has(m[4])) out += '<span class="k">'+m[4]+'</span>';
+    else if(TY.has(m[4])) out += '<span class="ty">'+m[4]+'</span>';
+    else out += m[4];
+    i = re.lastIndex;
+  }
+  return out + esc(src.slice(i));
+}
+function hlAll(){ $$("pre.cs").forEach(p => { if(!p.dataset.done){ p.innerHTML = hl(p.textContent); p.dataset.done = 1; } }); }
+
+/* ---------- grid renderer (DataGridView look) ---------- */
+function renderGrid(el, table, opts = {}){
+  if(!table){ el.innerHTML = '<div class="empty">(no DataSource)</div>'; return; }
+  if(!table.cols.length){ el.innerHTML = '<div class="empty">(table has no columns yet)</div>'; return; }
+  let h = '<table><thead><tr><th class="rh"></th>' + table.cols.map(c => '<th>'+esc(c.name)+'</th>').join("") + '</tr></thead><tbody>';
+  table.rows.forEach((r, i) => {
+    const flash = opts.flash === i ? ' class="flash"' : '';
+    h += '<tr'+flash+'><td class="rh">'+(i === table.rows.length-1 && opts.cursorLast ? '▶' : '')+'</td>' + r.map(v => '<td>'+esc(fmt(v))+'</td>').join("") + '</tr>';
+  });
+  h += '<tr class="newrow"><td class="rh">*</td>' + table.cols.map(() => '<td></td>').join("") + '</tr></tbody></table>';
+  el.innerHTML = h;
+}
+function fmt(v){
+  if(v === null || v === undefined) return "";
+  if(typeof v === "boolean") return v ? "True" : "False";
+  if(v instanceof Date) return v.toLocaleDateString("en-GB") + " 00:00:00";
+  return String(v);
+}
+
+/* ---------- message box ---------- */
+function msgBox(text, title = "EmpForm", kind = "info"){
+  $("#mb").classList.toggle("crash", kind === "crash");
+  $("#mbTitle").textContent = title;
+  $("#mbIco").textContent = kind === "crash" ? "⛔" : kind === "warn" ? "⚠️" : "ℹ️";
+  $("#mbText").innerHTML = text;
+  $("#ov").classList.add("on");
+  $("#mbOk").focus();
+}
+$("#mbOk").onclick = () => $("#ov").classList.remove("on");
+$("#ov").addEventListener("click", e => { if(e.target.id === "ov") $("#ov").classList.remove("on"); });
+
+/* ---------- navigation & progress ---------- */
+const SECTIONS = [
+  ["learn","Learn: object model, disconnected architecture, build steps"],
+  ["step","Code stepper: stepped through Lab 1 to the end"],
+  ["build","Table builder: created a table with 3+ columns and 2+ rows"],
+  ["form","EmpForm lab: passed all 6 tests"],
+  ["blanks","Fill the code: all blanks correct"],
+  ["quiz","Quiz: scored 9 / 12 or more"]
+];
+let done = store.get("done", {});
+function markDone(k){
+  if(done[k]) return;
+  done[k] = true; store.set("done", done); renderProgress();
+}
+function renderProgress(){
+  const n = SECTIONS.filter(([k]) => done[k]).length;
+  $("#pill").innerHTML = 'Progress: <b>'+n+'</b> / '+SECTIONS.length;
+  $("#bar").style.width = (n / SECTIONS.length * 100) + "%";
+  $("#checklist tbody").innerHTML = SECTIONS.map(([k, t]) =>
+    '<tr><td style="width:36px;text-align:center">'+(done[k] ? '<span style="color:var(--ok)">✔</span>' : '○')+'</td><td>'+t+'</td></tr>').join("");
+}
+function show(v){
+  $$("section.view").forEach(s => s.classList.toggle("on", s.id === "v-"+v));
+  $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  window.scrollTo(0, 0);
+}
+$$("#nav button").forEach(b => b.onclick = () => show(b.dataset.v));
+$$("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+$$("[data-done]").forEach(b => b.onclick = () => { markDone(b.dataset.done); b.textContent = "Done ✓"; b.disabled = true; });
+
+/* ---------- LEARN: object model ---------- */
+const OM = {
+  dataset: ["DataSet", "An in-memory container for a <b>collection of DataTables</b> – a local copy of your data that works like a small database. It can also hold constraints and relationships between tables. Namespace: <code>System.Data</code>.", 'DataSet dataSet = new DataSet();\ndataSet.Tables.Add(EmployeeDetails);  // Tables[0]\ndataSet.Tables.Add(SalaryDetails);    // Tables[1]'],
+  table: ["DataTable (EmployeeDetails)", "One table of data: a set of <b>columns</b> (the schema) and <b>rows</b> (the records). The name in brackets is its <code>TableName</code>, used to find it in the DataSet. It was added first, so it is <code>Tables[0]</code>.", 'DataTable EmployeeDetails = new DataTable("EmployeeDetails");'],
+  table2: ["DataTable (SalaryDetails)", "The second table, added second, so it is <code>Tables[1]</code>. Its <code>EmployeeID</code> column holds the same values as <code>EmpID</code> in EmployeeDetails – that shared value links the two tables (a foreign-key idea).", 'DataTable SalaryDetails = new DataTable("SalaryDetails");'],
+  columns: ["Columns → DataColumn", "Each <b>DataColumn</b> has a <b>name</b> and a <b>data type</b>. The name becomes the grid's header. A column only counts once it is added with <code>Columns.Add</code>.", 'DataColumn EmployeeID = new DataColumn("EmpID", typeof(Int32));\nEmployeeDetails.Columns.Add(EmployeeID);\n\n// one-line shortcut\nEmployeeDetails.Columns.Add("EmpName", typeof(string));'],
+  rows: ["Rows → DataRow", "Each <b>DataRow</b> is one record. Values go in the <b>same order</b> as the columns and must fit each column's type.", 'EmployeeDetails.Rows.Add(1001, "Andrew", "9000322579");\n\n// longer way, by column name\nDataRow row = EmployeeDetails.NewRow();\nrow["EmpID"] = 1003;\nrow["EmpName"] = "Kumar";\nEmployeeDetails.Rows.Add(row);'],
+  grid: ["DataGridView", "The control that <b>displays</b> a table. It is not part of the DataSet. Set its <code>DataSource</code> to a table, and it draws one column per DataColumn and one row per DataRow. The binding is live.", 'dataGridViewEmployee.DataSource = EmployeeDetails;\n// or dataSet.Tables[0]\n// or dataSet.Tables["EmployeeDetails"]']
+};
+$$("#om [data-part]").forEach(el => el.addEventListener("click", e => {
+  e.stopPropagation();
+  $$("#om [data-part]").forEach(x => x.classList.remove("sel"));
+  el.classList.add("sel");
+  const [t, d, c] = OM[el.dataset.part];
+  $("#omText").innerHTML = '<h3 style="margin-top:0">'+t+'</h3><p>'+d+'</p><pre class="plain">'+hl(c)+'</pre>';
+}));
+
+/* connected vs disconnected animation */
+const FLOWS = {
+  dc: { steps:[["Open connection","open"],["Copy rows into the DataSet","open"],["Close connection","closed"],["Read, sort, edit, display – from memory","closed"],["Reconnect only to save changes","open"],["Close again","closed"]],
+        note:"The connection is open only briefly. The rest of the time the app works on its own copy." },
+  cc: { steps:[["Open connection","open"],["Read row 1","open"],["Read row 2","open"],["Read row 3 … (forward only)","open"],["Display while reading","open"],["Close connection at the end","closed"]],
+        note:"The connection stays open the whole time the rows are being read." }
+};
+let flowTimer = null;
+function playFlow(k){
+  clearInterval(flowTimer);
+  const f = FLOWS[k]; let i = 0;
+  $("#flowList").innerHTML = f.steps.map(s => '<li style="opacity:.35">'+s[0]+'</li>').join("");
+  $("#connNote").textContent = f.note;
+  const lis = $$("#flowList li");
+  const tick = () => {
+    if(i >= f.steps.length){ clearInterval(flowTimer); return; }
+    lis.forEach((l, j) => { l.style.opacity = j <= i ? 1 : .35; l.style.fontWeight = j === i ? 600 : 400; });
+    const open = f.steps[i][1] === "open";
+    $("#connBox").textContent = open ? "● connection OPEN" : "● connection closed";
+    $("#connBox").style.color = open ? "var(--warn)" : "var(--ok)";
+    i++;
+  };
+  tick(); flowTimer = setInterval(tick, 1100);
+}
+$("#dcPlay").onclick = () => playFlow("dc");
+$("#ccPlay").onclick = () => playFlow("cc");
+
+/* ---------- STEPPER ---------- */
+const CODE = [
+ 'private void button1_Click(object sender, EventArgs e)',
+ '{',
+ '    // ---- Table 1: EmployeeDetails ----',
+ '    DataTable EmployeeDetails = new DataTable("EmployeeDetails");',
+ '',
+ '    DataColumn EmployeeID = new DataColumn("EmpID", typeof(Int32));',
+ '    EmployeeDetails.Columns.Add(EmployeeID);',
+ '    DataColumn EmployeeName = new DataColumn("EmpName", typeof(string));',
+ '    EmployeeDetails.Columns.Add(EmployeeName);',
+ '    DataColumn EmployeeMobile = new DataColumn("EmpMobile", typeof(string));',
+ '    EmployeeDetails.Columns.Add(EmployeeMobile);',
+ '',
+ '    EmployeeDetails.Rows.Add(1001, "Andrew", "9000322579");',
+ '    EmployeeDetails.Rows.Add(1002, "Briddan", "9081223457");',
+ '',
+ '    // ---- Table 2: SalaryDetails ----',
+ '    DataTable SalaryDetails = new DataTable("SalaryDetails");',
+ '',
+ '    DataColumn SalaryId = new DataColumn("SalaryID", typeof(Int32));',
+ '    SalaryDetails.Columns.Add(SalaryId);',
+ '    DataColumn empId = new DataColumn("EmployeeID", typeof(Int32));',
+ '    SalaryDetails.Columns.Add(empId);',
+ '    DataColumn empName = new DataColumn("EmployeeName", typeof(string));',
+ '    SalaryDetails.Columns.Add(empName);',
+ '    DataColumn SalaryPaid = new DataColumn("Salary", typeof(Int32));',
+ '    SalaryDetails.Columns.Add(SalaryPaid);',
+ '',
+ '    SalaryDetails.Rows.Add(10001, 1001, "Andrew", 42000);',
+ '    SalaryDetails.Rows.Add(10002, 1002, "Briddan", 30000);',
+ '',
+ '    // ---- Put both tables in one DataSet ----',
+ '    DataSet dataSet = new DataSet();',
+ '    dataSet.Tables.Add(EmployeeDetails);',
+ '    dataSet.Tables.Add(SalaryDetails);',
+ '',
+ '    // ---- Show them ----',
+ '    dataGridViewEmployee.DataSource = EmployeeDetails;',
+ '    dataGridViewSalary.DataSource = SalaryDetails;',
+ '}'
+];
+const col = (t, n, ty) => s => { s[t].cols.push({name:n, type:ty}); return t; };
+const OPS = [
+ {lines:[0,1], d:"The user clicked <b>Display Data</b>. The click event handler starts. Nothing exists in memory yet.", f:s=>null},
+ {lines:[3], d:"<code>new DataTable(\"EmployeeDetails\")</code> creates an <b>empty table</b>. Its TableName is <code>EmployeeDetails</code>. No columns, no rows.", f:s=>{ s.emp = {name:"EmployeeDetails", cols:[], rows:[]}; return "emp"; }},
+ {lines:[5,6], d:"A <b>DataColumn</b> named <code>EmpID</code> of type <code>Int32</code> is created, then <code>Columns.Add</code> attaches it to the table. Only whole numbers can go in it.", f:col("emp","EmpID","Int32")},
+ {lines:[7,8], d:"Second column: <code>EmpName</code>, type <code>string</code>.", f:col("emp","EmpName","string")},
+ {lines:[9,10], d:"Third column: <code>EmpMobile</code>, type <code>string</code>. The schema is complete: 3 columns.", f:col("emp","EmpMobile","string")},
+ {lines:[12], d:"<code>Rows.Add</code> adds the first record. The 3 values go into the 3 columns <b>in order</b>: EmpID ← 1001, EmpName ← \"Andrew\", EmpMobile ← \"9000322579\".", f:s=>{ s.emp.rows.push([1001,"Andrew","9000322579"]); return "emp"; }},
+ {lines:[13], d:"Second record added. EmployeeDetails now holds <b>2 rows</b>.", f:s=>{ s.emp.rows.push([1002,"Briddan","9081223457"]); return "emp"; }},
+ {lines:[16], d:"A second empty table, <code>SalaryDetails</code>, is created.", f:s=>{ s.sal = {name:"SalaryDetails", cols:[], rows:[]}; return "sal"; }},
+ {lines:[18,19], d:"Column <code>SalaryID</code> (Int32).", f:col("sal","SalaryID","Int32")},
+ {lines:[20,21], d:"Column <code>EmployeeID</code> (Int32). It will hold the same numbers as <code>EmpID</code> – that is how the tables are linked.", f:col("sal","EmployeeID","Int32")},
+ {lines:[22,23], d:"Column <code>EmployeeName</code> (string).", f:col("sal","EmployeeName","string")},
+ {lines:[24,25], d:"Column <code>Salary</code> (Int32). SalaryDetails has 4 columns.", f:col("sal","Salary","Int32")},
+ {lines:[27], d:"First salary record: Andrew (EmployeeID 1001) is paid 42000.", f:s=>{ s.sal.rows.push([10001,1001,"Andrew",42000]); return "sal"; }},
+ {lines:[28], d:"Second salary record. SalaryDetails holds <b>2 rows</b>.", f:s=>{ s.sal.rows.push([10002,1002,"Briddan",30000]); return "sal"; }},
+ {lines:[31], d:"<code>new DataSet()</code> creates an empty container. <code>dataSet.Tables</code> has 0 tables.", f:s=>{ s.ds = []; return "ds"; }},
+ {lines:[32], d:"EmployeeDetails is added first, so it becomes <code>Tables[0]</code> (also reachable as <code>Tables[\"EmployeeDetails\"]</code>).", f:s=>{ s.ds.push("emp"); return "ds"; }},
+ {lines:[33], d:"SalaryDetails is added second: <code>Tables[1]</code>. The DataSet now holds both tables.", f:s=>{ s.ds.push("sal"); return "ds"; }},
+ {lines:[36], d:"Setting <code>DataSource</code> makes the left grid draw EmployeeDetails: 3 column headers, 2 rows, and an empty <code>*</code> row for new input.", f:s=>{ s.gEmp = true; return "gEmp"; }},
+ {lines:[37], d:"The right grid shows SalaryDetails. <b>Done!</b> Alternative: <code>dataSet.Tables[1]</code> or <code>dataSet.Tables[\"SalaryDetails\"]</code> would show the same table.", f:s=>{ s.gSal = true; return "gSal"; }}
+];
+let stepI = 0, autoT = null;
+function stateAt(n){
+  const s = {emp:null, sal:null, ds:null, gEmp:false, gSal:false}; let last = null;
+  for(let i = 0; i <= n; i++) last = OPS[i].f(s);
+  return [s, last];
+}
+function renderStep(){
+  const op = OPS[stepI];
+  const doneLines = new Set(); for(let i = 0; i < stepI; i++) OPS[i].lines.forEach(l => doneLines.add(l));
+  $("#stepCode").innerHTML = CODE.map((l, i) =>
+    '<span class="ln'+(op.lines.includes(i) ? ' hl' : doneLines.has(i) ? ' done' : '')+'" id="ln'+i+'"><span class="no">'+(i+1)+'</span>'+hl(l)+'</span>').join("");
+  $("#sDesc").innerHTML = '<b>Step '+(stepI+1)+'.</b> '+op.d;
+  $("#sCount").textContent = "Step "+(stepI+1)+" of "+OPS.length;
+  const [s, last] = stateAt(stepI);
+  const objs = [];
+  const tbl = (k, t) => '<div class="obj'+(last===k?' newbie':'')+'"><h4>DataTable '+t.name+'<span class="tag">'+t.cols.length+' columns · '+t.rows.length+' rows</span></h4>'+
+     '<div class="chips">'+(t.cols.length ? t.cols.map(c => '<span class="chip">'+c.name+' <span style="color:#2b7a78">'+c.type+'</span></span>').join("") : '<span class="small">no columns yet</span>')+'</div>'+
+     (t.rows.length ? '<div class="small" style="margin-top:6px;font-family:var(--mono)">'+t.rows.map(r=>r.join(" | ")).join("<br>")+'</div>' : '')+'</div>';
+  if(s.emp) objs.push(tbl("emp", s.emp));
+  if(s.sal) objs.push(tbl("sal", s.sal));
+  if(s.ds) objs.push('<div class="obj'+(last==="ds"?' newbie':'')+'" style="border-color:var(--accent)"><h4>DataSet dataSet<span class="tag">Tables.Count = '+s.ds.length+'</span></h4>'+
+     (s.ds.length ? s.ds.map((k,i)=>'<div class="small" style="font-family:var(--mono)">Tables['+i+'] = Tables["'+s[k].name+'"]</div>').join("") : '<span class="small">empty</span>')+'</div>');
+  $("#sState").innerHTML = objs.join("") || '<p class="small">Nothing yet.</p>';
+  renderGrid($("#gEmp"), s.gEmp ? s.emp : null);
+  renderGrid($("#gSal"), s.gSal ? s.sal : null);
+  $("#sPrev").disabled = stepI === 0;
+  $("#sNext").disabled = stepI === OPS.length - 1;
+  const ln = $("#ln"+op.lines[0]); if(ln && $("#v-step").classList.contains("on")) ln.scrollIntoView({block:"nearest"});
+  if(stepI === OPS.length - 1) markDone("step");
+}
+function go(n){ stepI = Math.max(0, Math.min(OPS.length-1, n)); renderStep(); }
+$("#sNext").onclick = () => go(stepI+1);
+$("#sPrev").onclick = () => go(stepI-1);
+$("#sFirst").onclick = () => { stopAuto(); go(0); };
+$("#sDisplay").onclick = () => { stopAuto(); go(0); startAuto(); };
+function stopAuto(){ clearInterval(autoT); autoT = null; $("#sPlay").textContent = "▶ Auto-play"; }
+function startAuto(){
+  if(stepI === OPS.length-1) go(0);
+  $("#sPlay").textContent = "⏸ Pause";
+  autoT = setInterval(() => { if(stepI >= OPS.length-1) stopAuto(); else go(stepI+1); }, 1500);
+}
+$("#sPlay").onclick = () => autoT ? stopAuto() : startAuto();
+document.addEventListener("keydown", e => {
+  if(e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if($("#v-step").classList.contains("on")){
+    if(e.key === "ArrowRight") go(stepI+1);
+    if(e.key === "ArrowLeft") go(stepI-1);
+  }
+  if($("#v-cards").classList.contains("on")){
+    if(e.key === "ArrowRight") fcGo(fcI+1);
+    if(e.key === "ArrowLeft") fcGo(fcI-1);
+    if(e.key === " "){ e.preventDefault(); $("#fc").classList.toggle("flip"); }
+  }
+});
+
+/* ---------- conversion rules (like DataTable) ---------- */
+function convert(raw, type){
+  const v = String(raw).trim();
+  switch(type){
+    case "string": return {ok:true, v:String(raw)};
+    case "Int32": {
+      if(!/^[+-]?\d+$/.test(v)) return {ok:false};
+      const n = Number(v); if(n > 2147483647 || n < -2147483648) return {ok:false, overflow:true};
+      return {ok:true, v:n};
+    }
+    case "decimal": case "double":
+      return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(v) ? {ok:true, v:Number(v)} : {ok:false};
+    case "bool":
+      if(/^true$/i.test(v)) return {ok:true, v:true};
+      if(/^false$/i.test(v)) return {ok:true, v:false};
+      return {ok:false};
+    case "DateTime": {
+      const m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if(!m) return {ok:false};
+      const d = new Date(+m[1], +m[2]-1, +m[3]);
+      return d.getMonth() === +m[2]-1 ? {ok:true, v:d} : {ok:false};
+    }
+  }
+}
+function storeErr(raw, col){
+  return "System.ArgumentException: Input string was not in a correct format. Couldn't store <"+raw+"> in "+col.name+" Column. Expected type is "+(col.type==="string"?"String":col.type==="bool"?"Boolean":col.type==="decimal"?"Decimal":col.type==="double"?"Double":col.type)+".";
+}
+function csLiteral(v, type){
+  if(type === "string") return JSON.stringify(v);
+  if(type === "decimal") return v + "m";
+  if(type === "bool") return v ? "true" : "false";
+  if(type === "DateTime") return 'new DateTime('+v.getFullYear()+', '+(v.getMonth()+1)+', '+v.getDate()+')';
+  return String(v);
+}
+const typeofName = t => t === "Int32" ? "Int32" : t;
+
+/* ---------- BUILDER ---------- */
+let B = store.get("builder", null);
+function freshBuilder(){
+  return {tables:[{name:"Students", cols:[{name:"RegNo",type:"Int32"},{name:"Name",type:"string"}], rows:[]}], sel:0, bound:0};
+}
+function reviveDates(){ B.tables.forEach(t => t.rows.forEach(r => r.forEach((v,i) => { if(t.cols[i] && t.cols[i].type==="DateTime" && typeof v === "string") r[i] = new Date(v); }))); }
+if(!B || !B.tables) B = freshBuilder(); else reviveDates();
+function saveB(){ store.set("builder", B); }
+function curT(){ return B.tables[B.sel]; }
+function renderBuilder(){
+  $("#bTabs").innerHTML = B.tables.map((t,i) => '<button class="'+(i===B.sel?'on':'')+'" data-i="'+i+'">Tables['+i+'] "'+esc(t.name)+'"</button>').join("") || '<span class="small">no tables yet</span>';
+  $$("#bTabs button").forEach(b => b.onclick = () => { B.sel = +b.dataset.i; saveB(); renderBuilder(); });
+  const t = curT();
+  $("#bRowInputs").innerHTML = t ? (t.cols.length ? t.cols.map((c,i) => '<label class="small" style="display:flex;flex-direction:column">'+esc(c.name)+' <span style="color:#2b7a78">('+c.type+')</span><input class="f" data-c="'+i+'" style="width:130px"></label>').join("") : '<span class="small">Add a column first.</span>') : '<span class="small">Create a table first.</span>';
+  $$("#bRowInputs input").forEach(inp => inp.addEventListener("keydown", e => { if(e.key === "Enter") addRow(); }));
+  // grid
+  const bt = B.bound === null ? null : B.tables[B.bound];
+  renderGrid($("#bGrid"), bt, {});
+  if(bt && bt.rows.length){
+    $$("#bGrid tbody tr:not(.newrow)").forEach((tr, ri) => {
+      const td = document.createElement("td"); td.innerHTML = '<button class="x" title="Rows.RemoveAt('+ri+')">✕</button>';
+      td.querySelector("button").onclick = () => { bt.rows.splice(ri,1); saveB(); renderBuilder(); };
+      tr.appendChild(td);
+    });
+  }
+  $("#bGridNote").textContent = bt ? "Showing Tables["+B.bound+"] \""+bt.name+"\" – "+bt.cols.length+" columns, "+bt.rows.length+" rows (✕ = Rows.RemoveAt)" : "No DataSource set. Use step 4.";
+  // code
+  let code = "DataSet dataSet = new DataSet();\n";
+  B.tables.forEach((t, ti) => {
+    const v = t.name.replace(/\W/g,"") || "table"+ti;
+    code += "\n// ---- Tables["+ti+"] ----\nDataTable "+v+" = new DataTable(\""+t.name+"\");\n";
+    t.cols.forEach(c => code += v+".Columns.Add(\""+c.name+"\", typeof("+typeofName(c.type)+"));\n");
+    t.rows.forEach(r => code += v+".Rows.Add("+r.map((x,i)=>csLiteral(x, t.cols[i].type)).join(", ")+");\n");
+    code += "dataSet.Tables.Add("+v+");\n";
+  });
+  if(B.bound !== null && B.tables[B.bound]) code += "\ndataGridView1.DataSource = dataSet.Tables[\""+B.tables[B.bound].name+"\"];\n";
+  $("#bCode").innerHTML = hl(code);
+  if(B.tables.some(t => t.cols.length >= 3 && t.rows.length >= 2)) markDone("build");
+}
+$("#bNewTbl").onclick = () => {
+  const n = $("#bTblName").value.trim(); $("#bTblErr").textContent = "";
+  if(!n){ $("#bTblErr").textContent = "Give the table a name."; return; }
+  if(B.tables.some(t => t.name === n)){ $("#bTblErr").textContent = "System.Data.DuplicateNameException: A DataTable named '"+n+"' already belongs to this DataSet."; return; }
+  B.tables.push({name:n, cols:[], rows:[]}); B.sel = B.tables.length-1;
+  if(B.bound === null) B.bound = B.sel;
+  saveB(); renderBuilder(); $("#bTblName").value = ""; $("#bColName").focus();
+};
+$("#bAddCol").onclick = () => {
+  const t = curT(); const n = $("#bColName").value.trim(); const ty = $("#bColType").value; $("#bColErr").textContent = "";
+  if(!t){ $("#bColErr").textContent = "Create a table first."; return; }
+  if(!n){ $("#bColErr").textContent = "Type a column name."; return; }
+  if(t.cols.some(c => c.name.toLowerCase() === n.toLowerCase())){ $("#bColErr").textContent = "System.Data.DuplicateNameException: A column named '"+n+"' already belongs to this DataTable."; return; }
+  t.cols.push({name:n, type:ty});
+  t.rows.forEach(r => r.push(ty === "string" ? "" : null));
+  if(B.bound === null) B.bound = B.sel;
+  saveB(); renderBuilder(); $("#bColName").value = ""; $("#bColName").focus();
+};
+$("#bColName").addEventListener("keydown", e => { if(e.key === "Enter") $("#bAddCol").click(); });
+function addRow(){
+  const t = curT(); $("#bRowErr").textContent = "";
+  if(!t || !t.cols.length){ $("#bRowErr").textContent = "The table needs at least one column."; return; }
+  const vals = [];
+  for(const inp of $$("#bRowInputs input")){
+    const c = t.cols[+inp.dataset.c]; const r = convert(inp.value, c.type);
+    if(!r.ok){ $("#bRowErr").textContent = storeErr(inp.value, c); inp.focus(); inp.select(); return; }
+    vals.push(r.v);
+  }
+  t.rows.push(vals);
+  if(B.bound === null) B.bound = B.sel;
+  saveB(); renderBuilder();
+  const first = $("#bRowInputs input"); if(first) first.focus();
+  if(B.bound === B.sel){ const trs = $$("#bGrid tbody tr:not(.newrow)"); const last = trs[trs.length-1]; if(last) last.classList.add("flash"); }
+}
+$("#bAddRow").onclick = addRow;
+$("#bSample").onclick = () => {
+  const t = curT(); if(!t) return;
+  const n = t.rows.length;
+  const S = {Int32: () => 100 + n + 1, string: c => /mail/i.test(c.name) ? "student"+(n+1)+"@sliate.lk" : ["Aisha","Nimal","Kumar","Fathima","Ravi"][n%5], decimal: () => (1500.5 + n*250).toFixed(2), double: () => (3.1 + n*0.2).toFixed(1), bool: () => n%2===0 ? "true" : "false", DateTime: () => "2026-12-"+String(10+n).padStart(2,"0")};
+  $$("#bRowInputs input").forEach(inp => { const c = t.cols[+inp.dataset.c]; inp.value = S[c.type](c); });
+};
+$("#bBind").onclick = () => {
+  const raw = $("#bIdx").value.trim(); $("#bBindErr").textContent = "";
+  let idx = -1;
+  if(/^-?\d+$/.test(raw)){
+    const n = +raw;
+    if(n < 0 || n >= B.tables.length){ $("#bBindErr").textContent = "System.IndexOutOfRangeException: Cannot find table "+n+"."; return; }
+    idx = n;
+  } else {
+    const m = raw.match(/^"(.*)"$/);
+    if(!m){ $("#bBindErr").textContent = "Compile error CS0103: The name '"+raw+"' does not exist in the current context. (Strings need \"quotes\".)"; return; }
+    const name = m[1];
+    idx = B.tables.findIndex(t => t.name === name);
+    if(idx < 0){ const ci = B.tables.filter(t => t.name.toLowerCase() === name.toLowerCase()); if(ci.length === 1) idx = B.tables.indexOf(ci[0]); }
+    if(idx < 0){ $("#bBindErr").textContent = "Tables[\""+name+"\"] returned null – no table has that name, so the grid shows nothing."; B.bound = null; saveB(); renderBuilder(); return; }
+    if(B.tables[idx].name !== name) $("#bBindErr").innerHTML = '<span class="okmsg">Found "'+esc(B.tables[idx].name)+'" – name lookup ignores case when only one table matches. Still, spell it exactly.</span>';
+  }
+  B.bound = idx; saveB(); renderBuilder();
+};
+$("#bCopy").onclick = () => {
+  const txt = $("#bCode").textContent;
+  const done = () => { $("#bCopied").textContent = "Copied!"; setTimeout(() => $("#bCopied").textContent = "", 1500); };
+  try{ navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); }catch(e){ fallbackCopy(txt, done); }
+};
+function fallbackCopy(txt, cb){ const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); cb(); }catch(e){} ta.remove(); }
+$("#bReset").onclick = () => { B = freshBuilder(); B.bound = 0; saveB(); renderBuilder(); ["#bTblErr","#bColErr","#bRowErr","#bBindErr"].forEach(s => $(s).textContent = ""); };
+if(B.bound === undefined) B.bound = 0;
+
+/* ---------- EMPFORM ---------- */
+const CODE_LECTURE = `private void btnAdd_Click(object sender, EventArgs e)
+{
+    EmployeeDetails.Rows.Add(txtEmpID.Text, txtEmpName.Text, txtEmpMobile.Text);
+}`;
+const CODE_IMPROVED = `private void btnAdd_Click(object sender, EventArgs e)
+{
+    if (!int.TryParse(txtEmpID.Text.Trim(), out int id))
+    {
+        MessageBox.Show("EmpID must be a whole number.", "EmpForm");
+        txtEmpID.Focus();
+        return;
+    }
+    if (txtEmpName.Text.Trim() == "")
+    {
+        MessageBox.Show("Enter the employee's name.", "EmpForm");
+        txtEmpName.Focus();
+        return;
+    }
+    foreach (DataRow r in EmployeeDetails.Rows)
+    {
+        if (r["EmpID"].ToString() == id.ToString())
+        {
+            MessageBox.Show("EmpID " + id + " already exists.", "EmpForm");
+            return;
+        }
+    }
+    EmployeeDetails.Rows.Add(id, txtEmpName.Text.Trim(), txtEmpMobile.Text.Trim());
+    txtEmpID.Clear(); txtEmpName.Clear(); txtEmpMobile.Clear();
+    txtEmpID.Focus();
+}`;
+const empT = {name:"EmployeeDetails", cols:[{name:"EmpID",type:"Int32"},{name:"EmpName",type:"string"},{name:"EmpMobile",type:"string"}], rows:[]};
+let mode = "lecture";
+const TESTS = [
+  ["Improved: <code>1</code>, <code>Kumar</code>, <code>abc@gmail.com</code> → Add","Row appears; boxes clear"],
+  ["Improved: a second valid employee","Second row below the first"],
+  ["Improved: EmpID <code>abc</code> → Add","Message: must be a whole number"],
+  ["Improved: valid ID, empty name → Add","Message asking for the name"],
+  ["Improved: an EmpID already in the grid","Message: already exists"],
+  ["Lecture code: EmpID <code>abc</code> → Add","Program crashes (unhandled exception)"]
+];
+let testDone = store.get("tests", [false,false,false,false,false,false]);
+function renderTests(){
+  $("#fTests tbody").innerHTML = TESTS.map((t,i) => '<tr><td>'+(i+1)+'</td><td>'+t[0]+'</td><td>'+t[1]+'</td><td style="text-align:center">'+(testDone[i] ? '<span style="color:var(--ok)">✔</span>' : '')+'</td></tr>').join("");
+  if(testDone.every(Boolean)) markDone("form");
+}
+function pass(i){ if(!testDone[i]){ testDone[i] = true; store.set("tests", testDone); renderTests(); } }
+function flog(s){ const l = $("#fLog"); l.textContent += s + "\n"; l.scrollTop = l.scrollHeight; }
+function renderForm(flashLast){
+  renderGrid($("#fGrid"), empT, {flash: flashLast ? empT.rows.length-1 : undefined, cursorLast:true});
+  $("#fCode").innerHTML = hl(mode === "lecture" ? CODE_LECTURE : CODE_IMPROVED);
+}
+function fAdd(){
+  const idRaw = $("#fId").value, name = $("#fName").value, mob = $("#fMob").value;
+  flog("btnAdd_Click → ID=\""+idRaw+"\" Name=\""+name+"\" email=\""+mob+"\"");
+  if(mode === "lecture"){
+    const r = convert(idRaw, "Int32");
+    if(!r.ok){
+      flog("  ✖ CRASH: Rows.Add could not convert \""+idRaw+"\" to Int32");
+      msgBox('<b>Unhandled exception has occurred in your application.</b><pre>'+esc(storeErr(idRaw, empT.cols[0]))+'\n   at System.Data.DataColumn.set_Item(Int32 record, Object value)\n   at System.Data.DataRowCollection.Add(Object[] values)\n   at Week10.EmpForm.btnAdd_Click(Object sender, EventArgs e)</pre><p class="small" style="margin:8px 0 0">The lecture code passes <code>txtEmpID.Text</code> straight to <code>Rows.Add</code>. Switch to <b>Improved code</b> to see the fix.</p>', "Microsoft .NET Framework", "crash");
+      if(idRaw.trim() !== "" && !/^\s*\d+\s*$/.test(idRaw)) pass(5);
+      return;
+    }
+    empT.rows.push([r.v, name, mob]);
+    flog("  ✔ Rows.Add OK – the DataTable converted \""+idRaw.trim()+"\" to Int32 "+r.v+" (boxes are NOT cleared in the lecture code)");
+    renderForm(true); return;
+  }
+  const t = idRaw.trim();
+  if(!/^[+-]?\d+$/.test(t) || Math.abs(+t) > 2147483647){ flog("  int.TryParse failed → message, return"); msgBox("EmpID must be a whole number.", "EmpForm", "warn"); $("#fId").focus(); pass(2); return; }
+  const id = +t;
+  if(name.trim() === ""){ flog("  name empty → message, return"); msgBox("Enter the employee's name.", "EmpForm", "warn"); $("#fName").focus(); pass(3); return; }
+  if(empT.rows.some(r => String(r[0]) === String(id))){ flog("  duplicate EmpID "+id+" → message, return"); msgBox("EmpID "+id+" already exists.", "EmpForm", "warn"); pass(4); return; }
+  empT.rows.push([id, name.trim(), mob.trim()]);
+  flog("  ✔ row added (rows now: "+empT.rows.length+"); boxes cleared");
+  $("#fId").value = $("#fName").value = $("#fMob").value = ""; $("#fId").focus();
+  renderForm(true);
+  const good = empT.rows.length; if(good >= 1) pass(0); if(good >= 2) pass(1);
+}
+$("#fAdd").onclick = fAdd;
+["#fId","#fName","#fMob"].forEach(s => $(s).addEventListener("keydown", e => { if(e.key === "Enter") fAdd(); }));
+$$('input[name="mode"]').forEach(r => r.onchange = () => { mode = r.value; flog("— switched to "+(mode==="lecture"?"lecture":"improved")+" code —"); renderForm(); });
+$("#fReopen").onclick = () => { empT.rows = []; $("#fId").value = $("#fName").value = $("#fMob").value = ""; flog("— form closed and reopened: constructor ran again, new empty DataTable. The data was only in memory. —"); renderForm(); };
+
+/* ---------- BLANKS ---------- */
+const BLANK_A = `public partial class EmpForm : Form
+{
+    [[DataTable]] EmployeeDetails;              // a field
+
+    public EmpForm()
+    {
+        InitializeComponent();
+        EmployeeDetails = new DataTable("EmployeeDetails");
+
+        DataColumn EmployeeID = new [[DataColumn]]("EmpID", [[typeof]](Int32));
+        EmployeeDetails.[[Columns]].Add(EmployeeID);
+        EmployeeDetails.Columns.Add("EmpName", typeof([[string]]));
+        EmployeeDetails.Columns.Add("EmpMobile", typeof(string));
+
+        dataGridView1.[[DataSource]] = EmployeeDetails;
+    }
+
+    private void btnAdd_Click(object sender, EventArgs e)
+    {
+        EmployeeDetails.[[Rows]].Add(txtEmpID.Text, txtEmpName.Text, txtEmpMobile.Text);
+    }
+}`;
+const BLANK_B = `using System.[[Data]];
+
+DataSet dataSet = new [[DataSet]]();
+dataSet.[[Tables]].Add(EmployeeDetails);   // first table
+dataSet.Tables.Add(SalaryDetails);         // second table
+
+dataGridViewEmployee.DataSource = dataSet.Tables[ [[0]] ];
+dataGridViewSalary.DataSource   = dataSet.Tables["[[SalaryDetails]]"];`;
+function buildBlank(el, src){
+  let html = "", i = 0; const re = /\[\[(.+?)\]\]/g; let m;
+  while((m = re.exec(src))){
+    html += hl(src.slice(i, m.index));
+    html += '<input class="blank" data-a="'+esc(m[1])+'" size="'+Math.max(4, m[1].length+1)+'" autocomplete="off" spellcheck="false">';
+    i = re.lastIndex;
+  }
+  el.innerHTML = html + hl(src.slice(i));
+}
+buildBlank($("#blankA"), BLANK_A); buildBlank($("#blankB"), BLANK_B);
+$("#bCheck").onclick = () => {
+  const all = $$(".blank"); let ok = 0;
+  all.forEach(b => { const r = b.value.trim() === b.dataset.a; b.classList.toggle("right", r); b.classList.toggle("wrong", !r); if(r) ok++; });
+  $("#bScore").textContent = ok + " / " + all.length + " correct";
+  $("#bScore").style.color = ok === all.length ? "var(--ok)" : "var(--ink)";
+  if(ok === all.length) markDone("blanks");
+};
+$("#bShow").onclick = () => $$(".blank").forEach(b => { b.value = b.dataset.a; b.classList.remove("wrong"); b.classList.add("right"); });
+$("#bClear").onclick = () => { $$(".blank").forEach(b => { b.value = ""; b.className = "blank"; }); $("#bScore").textContent = ""; };
+
+/* ---------- QUIZ ---------- */
+const QUIZ = [
+  ["Which namespace contains DataSet and DataTable?", ["System.Data","System.IO","System.Windows.Forms","System.Collections"], 0, "DataSet, DataTable, DataColumn and DataRow all live in System.Data."],
+  ["Why is a DataSet called a disconnected architecture?", ["It cannot connect to a database","It works with data in memory without keeping a database connection open","It deletes the connection string","It only works offline"], 1, "Data is copied into memory; the connection is opened only to load or save."],
+  ["A DataSet contains a collection of …", ["DataGridViews","DataRows only","DataTables","Forms"], 2, "dataSet.Tables is a collection of DataTable objects."],
+  ["What does typeof(Int32) do in new DataColumn(\"EmpID\", typeof(Int32))?", ["Sets the column's name","Sets the column's data type to whole numbers","Adds a row","Sets the primary key"], 1, "The second argument is the column's data type."],
+  ["Columns: EmpID (Int32), EmpName, EmpMobile. Which line is correct?", ["Rows.Add(\"Andrew\", 1001, \"9000322579\");","Rows.Add(1001, \"Andrew\", \"9000322579\");","Columns.Add(1001, \"Andrew\");","Rows.Add(EmpID = 1001);"], 1, "Values go in the same order as the columns were added."],
+  ["EmployeeDetails was added to the DataSet first. How do you get it?", ["dataSet.Tables[1]","dataSet.Tables[0]","dataSet.Rows[0]","dataSet.EmployeeDetails"], 1, "Indexes start at 0, in the order tables are added. Tables[\"EmployeeDetails\"] also works."],
+  ["Which property tells a DataGridView which table to show?", ["DataMember only","Text","DataSource","Items"], 2, "grid.DataSource = table;"],
+  ["The user types abc in txtEmpID and clicks Add (lecture code). What happens?", ["The row is added with EmpID 0","Nothing happens","An ArgumentException crashes the program","abc is stored as text"], 2, "The DataTable cannot convert \"abc\" to Int32, so Rows.Add throws."],
+  ["In Lab 2, why is EmployeeDetails declared as a field, not inside btnAdd_Click?", ["Fields run faster","So the same table keeps its rows between clicks","Local variables cannot hold tables","The designer requires it"], 1, "A local table would be created fresh, empty, on every click."],
+  ["After adding a row to a bound table in code, what must you do to show it?", ["Set DataSource again","Call grid.Refresh() and Rows.Clear()","Nothing – binding is live","Restart the form"], 2, "The grid shows the table itself, so new rows appear at once."],
+  ["Adding the same DataTable name twice to one DataSet causes …", ["Two copies with the same name","DuplicateNameException: a DataTable named … already belongs to this DataSet","The second table replaces the first","Nothing"], 1, "Table names inside a DataSet must be unique."],
+  ["Which statement about DataTable data is TRUE?", ["It is saved to disk automatically","It is lost when the program closes unless you save it","It is stored in the DataGridView","It is stored in the .resx file"], 1, "A DataTable lives in memory only. Saving needs a database or file."]
+];
+let qAns = {};
+function renderQuiz(){
+  $("#quiz").innerHTML = QUIZ.map((q, i) =>
+    '<div class="q" id="q'+i+'"><div class="qt">'+(i+1)+'. '+esc(q[0])+'</div>'+
+    q[1].map((o, j) => '<button class="opt" data-q="'+i+'" data-o="'+j+'">'+esc(o)+'</button>').join("")+
+    '<div class="why"></div></div>').join("");
+  $$("#quiz .opt").forEach(b => b.onclick = () => answer(+b.dataset.q, +b.dataset.o));
+  updScore();
+}
+function answer(i, j){
+  if(qAns[i] !== undefined) return;
+  qAns[i] = j; const q = QUIZ[i]; const box = $("#q"+i);
+  box.classList.add("answered");
+  box.querySelectorAll(".opt").forEach((b, k) => { if(k === q[2]) b.classList.add("right"); else if(k === j) b.classList.add("wrong"); b.disabled = true; b.style.cursor = "default"; });
+  box.querySelector(".why").innerHTML = (j === q[2] ? '<b style="color:var(--ok)">Correct.</b> ' : '<b style="color:var(--bad)">Not quite.</b> ') + esc(q[3]);
+  updScore();
+}
+function updScore(){
+  const s = Object.entries(qAns).filter(([i, j]) => QUIZ[i][2] === j).length;
+  const n = Object.keys(qAns).length;
+  $("#qScore").textContent = "Score: " + s + " / " + QUIZ.length + (n === QUIZ.length ? (s >= 9 ? " – well done!" : " – revise and try again") : "");
+  if(n === QUIZ.length && s >= 9) markDone("quiz");
+}
+$("#qReset").onclick = () => { qAns = {}; renderQuiz(); };
+
+/* ---------- FLASHCARDS ---------- */
+let CARDS = [
+  ["What is a DataSet?","An in-memory, disconnected collection of DataTables (System.Data) – a local copy of data that works like a small database."],
+  ["What does “disconnected” mean?","The program works with data in memory without keeping a database connection open."],
+  ["Two advantages of a DataSet","Faster (reads from memory) and more reliable (keeps working if the connection drops)."],
+  ["What makes up a DataTable?","Columns (schema: name + type) and Rows (records)."],
+  ["Create a column EmpID of whole numbers","new DataColumn(\"EmpID\", typeof(Int32)) then table.Columns.Add(col)"],
+  ["Add a record to a table","table.Rows.Add(1001, \"Andrew\", \"9000322579\"); – values in column order"],
+  ["Put a table in a DataSet","dataSet.Tables.Add(table);"],
+  ["Three ways to bind a grid","grid.DataSource = table; · = dataSet.Tables[0]; · = dataSet.Tables[\"Name\"];"],
+  ["Why is the table a field in EmpForm?","So the same table keeps its rows between button clicks."],
+  ["Is a new row shown automatically after Rows.Add?","Yes – binding is live; no need to set DataSource again."],
+  ["Text in an Int32 column?","ArgumentException: Couldn't store <abc> in EmpID Column. Validate with int.TryParse first."],
+  ["What happens to DataTable data when the app closes?","It is lost – it only lives in memory."]
+];
+let fcI = 0;
+function fcGo(n){ fcI = (n + CARDS.length) % CARDS.length; $("#fc").classList.remove("flip"); setTimeout(() => { $("#fcQ").textContent = CARDS[fcI][0]; $("#fcA").textContent = CARDS[fcI][1]; }, 150); $("#fcN").textContent = (fcI+1) + " / " + CARDS.length; }
+$("#fc").onclick = () => $("#fc").classList.toggle("flip");
+$("#fcPrev").onclick = () => fcGo(fcI-1);
+$("#fcNext").onclick = () => fcGo(fcI+1);
+$("#fcShuffle").onclick = () => { for(let i = CARDS.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [CARDS[i], CARDS[j]] = [CARDS[j], CARDS[i]]; } fcGo(0); };
+
+/* ---------- init ---------- */
+hlAll();
+renderProgress();
+if(done.learn){ const b = $('[data-done="learn"]'); b.textContent = "Done ✓"; b.disabled = true; }
+renderStep();
+renderBuilder();
+renderTests(); renderForm();
+flog("EmpForm() constructor ran: DataTable created with 3 columns, grid bound.");
+renderQuiz();
+fcGo(0);
+</script>
+</body>
+</html>
